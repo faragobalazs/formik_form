@@ -20,11 +20,29 @@ const SignupForm = () => {
           .required("Email is required"),
       })}
       // Formik Action after Submit
-      onSubmit={(values, { setSubmitting }) => {
-        setTimeout(() => {
-          alert(JSON.stringify(values, null, 2));
+      onSubmit={async (values, { setSubmitting, resetForm }) => {
+        try {
+          const response = await fetch("http://localhost:5001/api/signup", {
+            method: "POST",
+            headers: {
+              "Content-Type": "application/json",
+            },
+            body: JSON.stringify(values),
+          });
+
+          const data = await response.json();
+
+          if (!response.ok) {
+            throw new Error(data.message || "Something went wrong");
+          }
+
+          alert("Signup successful! " + JSON.stringify(data.user, null, 2));
+          resetForm();
+        } catch (error) {
+          alert("Error: " + error.message);
+        } finally {
           setSubmitting(false);
-        }, 400);
+        }
       }}
     >
       <Form>
